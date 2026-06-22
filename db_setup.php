@@ -1,9 +1,10 @@
 <?php
 // Script d'installation et de peuplement de la base de données
-$host = '127.0.0.1';
-$port = '3306';
-$user = 'root';
-$pass = '';
+$host = getenv('MYSQLHOST')     ?: '127.0.0.1';
+$port = getenv('MYSQLPORT')     ?: '3306';
+$user = getenv('MYSQLUSER')     ?: 'root';
+$pass = getenv('MYSQLPASSWORD') ?: '';
+$dbname = getenv('MYSQLDATABASE') ?: 'rdv_sante';
 
 try {
     // Connexion initiale sans base pour créer la base de données
@@ -23,7 +24,7 @@ try {
     echo "Structure de la base de données initialisée avec succès.\n";
     
     // Se reconnecter à la base de données rdv_sante
-    $pdo->exec("USE `rdv_sante`");
+    $pdo->exec("USE `$dbname`");
     
     // Nettoyer les tables existantes (pour éviter les doublons au ré-exécution)
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
@@ -102,74 +103,19 @@ try {
     }
     
     // Disponibilités par défaut
-    // day_of_week: 1=Lundi, 2=Mardi, 3=Mercredi, 4=Jeudi, 5=Vendredi
     $availabilities = [
         // Jean Dupont (Généraliste, agent1)
-        [
-            'agent_id' => $agentIds['agent1@rdv.fr'],
-            'day_of_week' => 1, // Lundi
-            'start_time' => '09:00:00',
-            'end_time' => '12:00:00',
-            'slot_duration' => 30
-        ],
-        [
-            'agent_id' => $agentIds['agent1@rdv.fr'],
-            'day_of_week' => 1, // Lundi
-            'start_time' => '14:00:00',
-            'end_time' => '17:00:00',
-            'slot_duration' => 30
-        ],
-        [
-            'agent_id' => $agentIds['agent1@rdv.fr'],
-            'day_of_week' => 2, // Mardi
-            'start_time' => '09:00:00',
-            'end_time' => '12:00:00',
-            'slot_duration' => 30
-        ],
-        [
-            'agent_id' => $agentIds['agent1@rdv.fr'],
-            'day_of_week' => 4, // Jeudi
-            'start_time' => '09:00:00',
-            'end_time' => '12:00:00',
-            'slot_duration' => 30
-        ],
+        ['agent_id' => $agentIds['agent1@rdv.fr'], 'day_of_week' => 1, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'slot_duration' => 30],
+        ['agent_id' => $agentIds['agent1@rdv.fr'], 'day_of_week' => 1, 'start_time' => '14:00:00', 'end_time' => '17:00:00', 'slot_duration' => 30],
+        ['agent_id' => $agentIds['agent1@rdv.fr'], 'day_of_week' => 2, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'slot_duration' => 30],
+        ['agent_id' => $agentIds['agent1@rdv.fr'], 'day_of_week' => 4, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'slot_duration' => 30],
         // Marie Martin (Dentiste, agent2)
-        [
-            'agent_id' => $agentIds['agent2@rdv.fr'],
-            'day_of_week' => 3, // Mercredi
-            'start_time' => '09:00:00',
-            'end_time' => '12:00:00',
-            'slot_duration' => 45
-        ],
-        [
-            'agent_id' => $agentIds['agent2@rdv.fr'],
-            'day_of_week' => 3, // Mercredi
-            'start_time' => '14:00:00',
-            'end_time' => '18:00:00',
-            'slot_duration' => 45
-        ],
-        [
-            'agent_id' => $agentIds['agent2@rdv.fr'],
-            'day_of_week' => 5, // Vendredi
-            'start_time' => '09:00:00',
-            'end_time' => '12:00:00',
-            'slot_duration' => 45
-        ],
+        ['agent_id' => $agentIds['agent2@rdv.fr'], 'day_of_week' => 3, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'slot_duration' => 45],
+        ['agent_id' => $agentIds['agent2@rdv.fr'], 'day_of_week' => 3, 'start_time' => '14:00:00', 'end_time' => '18:00:00', 'slot_duration' => 45],
+        ['agent_id' => $agentIds['agent2@rdv.fr'], 'day_of_week' => 5, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'slot_duration' => 45],
         // Pierre Durand (Cardiologue, agent3)
-        [
-            'agent_id' => $agentIds['agent3@rdv.fr'],
-            'day_of_week' => 1, // Lundi
-            'start_time' => '14:00:00',
-            'end_time' => '18:00:00',
-            'slot_duration' => 60
-        ],
-        [
-            'agent_id' => $agentIds['agent3@rdv.fr'],
-            'day_of_week' => 4, // Jeudi
-            'start_time' => '09:00:00',
-            'end_time' => '13:00:00',
-            'slot_duration' => 60
-        ]
+        ['agent_id' => $agentIds['agent3@rdv.fr'], 'day_of_week' => 1, 'start_time' => '14:00:00', 'end_time' => '18:00:00', 'slot_duration' => 60],
+        ['agent_id' => $agentIds['agent3@rdv.fr'], 'day_of_week' => 4, 'start_time' => '09:00:00', 'end_time' => '13:00:00', 'slot_duration' => 60],
     ];
     
     $stmtAvail = $pdo->prepare("INSERT INTO `availabilities` (agent_id, day_of_week, start_time, end_time, slot_duration) VALUES (?, ?, ?, ?, ?)");
@@ -178,7 +124,6 @@ try {
     }
     echo "Disponibilités initiales des agents insérées.\n";
     
-    // Insérer quelques rendez-vous existants pour le test
     // Récupérer ID des clients
     $stmtClients = $pdo->query("SELECT id, email FROM users WHERE role = 'client'");
     $clientIds = [];
